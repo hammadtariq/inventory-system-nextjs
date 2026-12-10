@@ -4,8 +4,6 @@ import { auth } from "@/middlewares/auth";
 import nextConnect from "next-connect";
 import db from "@/lib/postgres";
 import TenantContext from "@/lib/tenant-context";
-const path = require("path");
-const fs = require("fs");
 
 const exportLedger = async (req, res) => {
   console.log("ledger export file handler started");
@@ -76,16 +74,6 @@ const exportLedger = async (req, res) => {
     // Call export handler with the prepared data
     const response = await exportHandler(fileInfo);
     const { headers, fileBlob } = response;
-
-    // Ensure the directory exists
-    const filePath = path.resolve(".", "exportedFiles");
-    if (!fs.existsSync(filePath)) {
-      fs.mkdirSync(filePath);
-    }
-
-    // Generate the path for the new file
-    const newPath = path.join(filePath, `${fileInfo.fileName}.${fileInfo.type}`);
-    fs.writeFileSync(newPath, fileBlob);
 
     // Set the headers
     for (const [key, value] of Object.entries(headers)) {
