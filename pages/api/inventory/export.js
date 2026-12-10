@@ -4,8 +4,6 @@ import { calculateAmount, formatNumber } from "@/utils/api.util";
 import { auth } from "@/middlewares/auth";
 import nextConnect from "next-connect";
 import db from "@/lib/postgres";
-import path from "path";
-import fs from "fs";
 import { PRINT_TYPE } from "@/utils/ui.util";
 import TenantContext from "@/lib/tenant-context";
 
@@ -43,12 +41,6 @@ const exportInventory = async (req, res) => {
 
     const { headers, fileBlob } = await exportHandler(fileInfo);
 
-    createExportDirectory();
-    // Define file path where you want to save the file
-    const filePath = path.resolve(".", "exportedFiles", `inventory.${fileExtension}`);
-
-    // Write the file to disk (assuming fileBlob is a Buffer or stream)
-    fs.writeFileSync(filePath, fileBlob);
     setResponseHeaders(res, headers);
     console.log("Export inventory ends");
     return res.status(200).send(fileBlob);
@@ -148,18 +140,6 @@ const formatInventoryData = (rows, typeOf) => {
 
     return formattedItem;
   });
-};
-
-const createExportDirectory = () => {
-  try {
-    const exportDir = path.resolve(".", "exportedFiles");
-    if (!fs.existsSync(exportDir)) {
-      fs.mkdirSync(exportDir, { recursive: true });
-    }
-  } catch (error) {
-    console.error("Failed to create export directory:", error);
-    throw error;
-  }
 };
 
 const setResponseHeaders = (res, headers) => {
